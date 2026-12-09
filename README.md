@@ -11,9 +11,10 @@ Night-friendly PWA for newspaper delivery drivers. Record postal-box GPS once, d
 ## 1. Create a Supabase project
 
 1. Go to [https://supabase.com](https://supabase.com) and create a free project.
-2. Open **SQL Editor** → New query → paste and run everything in [`supabase/schema.sql`](supabase/schema.sql).
+2. **Required:** Open **SQL Editor** → New query → paste and run **everything** in [`supabase/schema.sql`](supabase/schema.sql).  
+   Until this runs, routes/stops only live on the phone (IndexedDB) and **will disappear** after clearing site data or logging in on another device. The app needs tables `profiles`, `routes`, `stops`, and `route_shares`.
 3. Auth settings (optional): **Authentication → Providers → Email** — for local testing you can disable “Confirm email”.
-4. Copy **Project URL** and **anon public** key from **Project Settings → API**.
+4. Copy **Project URL** and **anon / publishable** key from **Project Settings → API**.
 
 ## 2. Environment variables
 

@@ -32,10 +32,12 @@ import { v4 as uuidv4 } from 'uuid'
 import type { Stop } from '../types'
 import { enqueueSync, syncAll } from '../lib/sync'
 import { setLastRouteId } from '../lib/lastRoute'
+import { useSync } from '../hooks/useSync'
 
 export function HomePage() {
   const { user, profile, signOut } = useAuthContext()
   const navigate = useNavigate()
+  const sync = useSync(user?.id)
   const {
     routes,
     loading,
@@ -219,6 +221,21 @@ export function HomePage() {
           <p className="text-red-alert-bright text-sm" role="alert">
             {error}
           </p>
+        ) : null}
+
+        {sync.last?.errors ? (
+          <div className="rounded-2xl border border-alert/40 bg-alert/10 px-4 py-3 text-sm text-alert">
+            <p className="font-medium">{sync.last.message}</p>
+            <button
+              type="button"
+              className="mt-2 underline text-fg"
+              onClick={() => void sync.run()}
+            >
+              {sync.syncing ? 'Syncing…' : 'Try sync again'}
+            </button>
+          </div>
+        ) : sync.last?.message && (sync.last.pushed > 0 || sync.last.pulled > 0) ? (
+          <p className="text-sm text-done text-center">{sync.last.message}</p>
         ) : null}
 
         <div className="flex gap-2">

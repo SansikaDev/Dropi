@@ -88,17 +88,23 @@ export function SettingsPage() {
           onClick={async () => {
             if (!user) return
             setSyncMsg('Syncing…')
-            try {
-              await syncAll(user.id)
-              setSyncMsg('Synced')
-            } catch {
-              setSyncMsg('Sync failed — check connection')
-            }
+            const result = await syncAll(user.id)
+            setSyncMsg(result.message ?? (result.errors ? 'Sync failed' : 'Up to date'))
           }}
         >
           Sync now
         </Button>
-        {syncMsg ? <p className="text-sm text-ink-muted text-center">{syncMsg}</p> : null}
+        {syncMsg ? (
+          <p
+            className={`text-sm text-center ${
+              syncMsg.includes('missing') || syncMsg.includes('failed') || syncMsg.includes('error')
+                ? 'text-alert'
+                : 'text-ink-muted'
+            }`}
+          >
+            {syncMsg}
+          </p>
+        ) : null}
 
         <p className="text-xs text-ink-faint text-center">
           Dropi · offline-first · maps © OpenStreetMap
