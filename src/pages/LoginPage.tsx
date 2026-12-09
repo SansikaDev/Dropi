@@ -6,7 +6,7 @@ import { Input } from '../components/ui/Input'
 import { useAuthContext } from '../context/AuthContext'
 
 export function LoginPage() {
-  const { signIn, user, loading, configured } = useAuthContext()
+  const { signIn, user, loading } = useAuthContext()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const redirect = params.get('redirect') || '/'
@@ -41,14 +41,6 @@ export function LoginPage() {
           <h2 className="mt-6 text-2xl font-semibold text-ink">Sign in</h2>
         </div>
 
-        {!configured ? (
-          <div className="rounded-2xl border border-amber-dim/50 bg-night-800 p-4 text-amber-glow text-sm">
-            Supabase is not configured. Copy <code className="text-ink">.env.example</code> to{' '}
-            <code className="text-ink">.env</code>, add your project URL and anon key, then restart
-            the dev server.
-          </div>
-        ) : null}
-
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <Input
             label="Email"
@@ -68,7 +60,7 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
           {error ? <p className="text-red-alert-bright text-sm">{error}</p> : null}
-          <Button type="submit" size="xl" fullWidth disabled={busy || !configured}>
+          <Button type="submit" size="xl" fullWidth disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>

@@ -6,7 +6,7 @@ import { Input } from '../components/ui/Input'
 import { useAuthContext } from '../context/AuthContext'
 
 export function SignupPage() {
-  const { signUp, user, loading, configured } = useAuthContext()
+  const { signUp, user, loading } = useAuthContext()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const redirect = params.get('redirect') || '/'
@@ -67,7 +67,7 @@ export function SignupPage() {
           />
           {error ? <p className="text-red-alert-bright text-sm">{error}</p> : null}
           {message ? <p className="text-success text-sm">{message}</p> : null}
-          <Button type="submit" size="xl" fullWidth disabled={busy || !configured}>
+          <Button type="submit" size="xl" fullWidth disabled={busy}>
             {busy ? 'Creating…' : 'Sign up'}
           </Button>
         </form>
