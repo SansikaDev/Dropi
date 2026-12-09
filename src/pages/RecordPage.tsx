@@ -10,6 +10,7 @@ import { useGeolocation } from '../hooks/useGeolocation'
 import { useRouteStops } from '../hooks/useRoutes'
 import { compressPhoto } from '../lib/photos'
 import { getSettings } from '../lib/db'
+import { setLastRouteId } from '../lib/lastRoute'
 
 export function RecordPage() {
   const { routeId } = useParams<{ routeId: string }>()
@@ -29,6 +30,10 @@ export function RecordPage() {
   useEffect(() => {
     void getSettings().then((s) => setDarkMap(s.dark_map))
   }, [])
+
+  useEffect(() => {
+    if (routeId) setLastRouteId(routeId)
+  }, [routeId])
 
   const editStop = editStopId ? stops.find((s) => s.id === editStopId) : null
 

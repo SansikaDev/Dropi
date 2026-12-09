@@ -13,7 +13,9 @@ import { useGeolocation } from '../hooks/useGeolocation'
 import { useRouteStops } from '../hooks/useRoutes'
 import { bearingDegrees, distanceMeters } from '../lib/geo'
 import { getSettings } from '../lib/db'
+import { setLastRouteId } from '../lib/lastRoute'
 import { bindWakeLockVisibility, releaseWakeLock, requestWakeLock } from '../lib/wakeLock'
+import { useDrivingDirections } from '../hooks/useDrivingDirections'
 import type { DriveSession, Stop } from '../types'
 
 function playAlertBeep() {
@@ -57,6 +59,10 @@ export function DrivePage() {
   }, [])
 
   useEffect(() => {
+    if (routeId) setLastRouteId(routeId)
+  }, [routeId])
+
+  useEffect(() => {
     if (!driving) return
     void requestWakeLock()
     const unbind = bindWakeLockVisibility()
@@ -70,17 +76,39 @@ export function DrivePage() {
   const doneCount = session?.completed_ids.length ?? 0
   const radius = session?.proximity_radius_m ?? 25
 
-  const distance = useMemo(() => {
+  const navTarget = useMemo(
+    () =>
+      currentStop
+        ? { id: currentStop.id, lat: currentStop.lat, lng: currentStop.lng }
+        : null,
+    [currentStop],
+  )
+
+  const finished =
+    Boolean(session) &&
+    stops.length > 0 &&
+    (session!.current_index >= stops.length || doneCount >= stops.length)
+
+  const { route: roadRoute } = useDrivingDirections(
+    driving && !finished && Boolean(currentStop),
+    position,
+    navTarget,
+  )
+
+  const crowDistance = useMemo(() => {
     if (!position || !currentStop) return null
     return distanceMeters(position.lat, position.lng, currentStop.lat, currentStop.lng)
   }, [position, currentStop])
 
+  const distance = roadRoute?.distanceM ?? crowDistance
+
   const bearing = useMemo(() => {
+    if (roadRoute?.nextStep?.bearingAfter != null) return roadRoute.nextStep.bearingAfter
     if (!position || !currentStop) return null
     return bearingDegrees(position.lat, position.lng, currentStop.lat, currentStop.lng)
-  }, [position, currentStop])
+  }, [position, currentStop, roadRoute])
 
-  const inRange = distance != null && distance <= radius
+  const inRange = crowDistance != null && crowDistance <= radius
 
   useEffect(() => {
     if (!inRange || !currentStop || !driving) return
@@ -119,11 +147,6 @@ export function DrivePage() {
     await updateSession({ current_index: prev })
     alertedFor.current = null
   }
-
-  const finished =
-    Boolean(session) &&
-    stops.length > 0 &&
-    (session!.current_index >= stops.length || doneCount >= stops.length)
 
   if (loading) {
     return (
@@ -177,6 +200,8 @@ export function DrivePage() {
             completedIds={session?.completed_ids ?? []}
             followUser
             proximityRadiusM={radius}
+            navPath={roadRoute?.coordinates ?? null}
+            hideStopOrderLine
           />
         </div>
 
@@ -213,6 +238,9 @@ export function DrivePage() {
                 headingDeg={position?.heading ?? null}
                 inRange={inRange}
                 radiusM={radius}
+                nextInstruction={roadRoute?.nextStep?.instruction ?? null}
+                etaSec={roadRoute?.durationSec ?? null}
+                routingActive={Boolean(roadRoute)}
               />
 
               {inRange ? (

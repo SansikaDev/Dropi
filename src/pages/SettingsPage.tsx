@@ -29,6 +29,7 @@ export function SettingsPage() {
   return (
     <AppShell
       title="Settings"
+      showNav
       left={
         <Link to="/" className="p-2 text-ink-muted hover:text-ink" aria-label="Back">
           <ArrowLeft size={24} />

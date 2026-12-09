@@ -1,30 +1,32 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { motion, type HTMLMotionProps } from 'framer-motion'
+import type { ReactNode } from 'react'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'alert'
+type Size = 'md' | 'lg' | 'xl'
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface Props extends Omit<HTMLMotionProps<'button'>, 'children'> {
   variant?: Variant
-  size?: 'md' | 'lg' | 'xl'
+  size?: Size
   children: ReactNode
   fullWidth?: boolean
 }
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-amber-dim text-night-950 hover:bg-amber-bright active:bg-amber-glow disabled:opacity-40',
+    'bg-accent text-bg font-semibold shadow-[var(--shadow-glow)] hover:bg-accent-glow active:brightness-95 disabled:opacity-40 disabled:shadow-none',
   secondary:
-    'bg-night-700 text-ink border border-night-600 hover:bg-night-600 active:bg-night-600 disabled:opacity-40',
+    'bg-surface-raised text-fg border border-[rgba(255,200,120,0.12)] hover:border-[rgba(255,200,120,0.22)] disabled:opacity-40',
   danger:
-    'bg-red-alert/90 text-ink hover:bg-red-alert-bright active:bg-red-alert disabled:opacity-40',
-  ghost: 'bg-transparent text-ink-muted hover:text-ink hover:bg-night-800 disabled:opacity-40',
+    'bg-alert/90 text-fg font-semibold hover:bg-alert disabled:opacity-40',
+  ghost: 'bg-transparent text-fg-muted hover:text-fg hover:bg-surface disabled:opacity-40',
   alert:
-    'bg-red-alert text-ink font-bold alert-pulse hover:bg-red-alert-bright disabled:opacity-40',
+    'bg-alert text-fg font-bold alert-pulse hover:bg-alert-soft disabled:opacity-40',
 }
 
-const sizes: Record<NonNullable<Props['size']>, string> = {
-  md: 'min-h-12 px-4 text-base rounded-xl',
-  lg: 'min-h-14 px-5 text-lg rounded-2xl',
-  xl: 'min-h-16 px-6 text-xl rounded-2xl font-semibold',
+const sizes: Record<Size, string> = {
+  md: 'min-h-14 px-5 text-base rounded-full',
+  lg: 'min-h-14 px-6 text-lg rounded-full',
+  xl: 'min-h-16 px-7 text-xl rounded-full font-semibold',
 }
 
 export function Button({
@@ -34,13 +36,18 @@ export function Button({
   className = '',
   children,
   type = 'button',
+  disabled,
   ...rest
 }: Props) {
   return (
-    <button
+    <motion.button
       type={type}
+      disabled={disabled}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.15, ease: 'easeOut' }}
       className={[
-        'inline-flex items-center justify-center gap-2 transition-colors duration-150 ease-out select-none',
+        'inline-flex items-center justify-center gap-2 select-none',
+        'transition-[background-color,box-shadow,border-color,color] duration-200 ease-out',
         'disabled:cursor-not-allowed',
         variants[variant],
         sizes[size],
@@ -50,6 +57,6 @@ export function Button({
       {...rest}
     >
       {children}
-    </button>
+    </motion.button>
   )
 }

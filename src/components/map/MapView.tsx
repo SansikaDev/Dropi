@@ -91,6 +91,10 @@ interface Props {
   draggableStops?: boolean
   onStopDrag?: (stopId: string, lat: number, lng: number) => void
   onStopClick?: (stop: Stop) => void
+  /** Road navigation line [lat, lng][] from OSRM */
+  navPath?: [number, number][] | null
+  /** Hide the dashed stop-order line (useful in Drive mode) */
+  hideStopOrderLine?: boolean
   className?: string
 }
 
@@ -105,6 +109,8 @@ export function MapView({
   draggableStops = false,
   onStopDrag,
   onStopClick,
+  navPath = null,
+  hideStopOrderLine = false,
   className = '',
 }: Props) {
   const center = useMemo<[number, number]>(() => {
@@ -140,8 +146,21 @@ export function MapView({
         <MapInvalidateSize />
         <FitBounds stops={stops} user={user} followUser={followUser} />
 
-        {line.length > 1 ? (
-          <Polyline positions={line} pathOptions={{ color: '#c47a2a', weight: 3, opacity: 0.7 }} />
+        {!hideStopOrderLine && line.length > 1 ? (
+          <Polyline positions={line} pathOptions={{ color: '#c47a2a', weight: 3, opacity: 0.35 }} />
+        ) : null}
+
+        {navPath && navPath.length > 1 ? (
+          <Polyline
+            positions={navPath}
+            pathOptions={{
+              color: '#FFB347',
+              weight: 6,
+              opacity: 0.95,
+              lineJoin: 'round',
+              lineCap: 'round',
+            }}
+          />
         ) : null}
 
         {stops.map((s) => (

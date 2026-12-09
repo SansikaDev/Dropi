@@ -31,6 +31,7 @@ import {
 import { v4 as uuidv4 } from 'uuid'
 import type { Stop } from '../types'
 import { enqueueSync, syncAll } from '../lib/sync'
+import { setLastRouteId } from '../lib/lastRoute'
 
 export function HomePage() {
   const { user, profile, signOut } = useAuthContext()
@@ -85,6 +86,7 @@ export function HomePage() {
       const route = await createRoute(newName)
       setCreateOpen(false)
       setNewName('')
+      setLastRouteId(route.id)
       navigate(`/record/${route.id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create route')
@@ -177,6 +179,7 @@ export function HomePage() {
   return (
     <AppShell
       showBrand
+      showNav
       right={
         <Link to="/settings" aria-label="Settings" className="p-2 text-ink-muted hover:text-ink">
           <Settings size={24} />
@@ -343,14 +346,20 @@ export function HomePage() {
                   <Button
                     variant="secondary"
                     size="lg"
-                    onClick={() => navigate(`/record/${route.id}`)}
+                    onClick={() => {
+                      setLastRouteId(route.id)
+                      navigate(`/record/${route.id}`)
+                    }}
                   >
                     Edit / Record
                   </Button>
                   <Button
                     size="lg"
                     disabled={(stopCounts[route.id] ?? 0) === 0}
-                    onClick={() => navigate(`/drive/${route.id}`)}
+                    onClick={() => {
+                      setLastRouteId(route.id)
+                      navigate(`/drive/${route.id}`)
+                    }}
                   >
                     <Navigation size={20} /> Drive
                   </Button>
