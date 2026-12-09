@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-night-950: #0c0a08;
+  --color-night-900: #14110d;
+  --color-night-800: #1a1208;
+  --color-night-700: #261c10;
+  --color-night-600: #3a2a18;
+  --color-amber-dim: #c47a2a;
+  --color-amber-bright: #e8a04a;
+  --color-amber-glow: #f0b86a;
+  --color-red-alert: #c43c2a;
+  --color-red-alert-bright: #e85a45;
+  --color-ink: #e8dcc8;
+  --color-ink-muted: #a89880;
+  --color-ink-faint: #6a5c48;
+  --color-success: #4a9a5a;
+  --font-display: "Segoe UI", "Roboto", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--color-night-950);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  /* subtle warm grain via layered gradients — no flat black */
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% -20%, #2a1c0c 0%, transparent 55%),
+    radial-gradient(ellipse 80% 50% at 100% 100%, #1a1008 0%, transparent 40%),
+    linear-gradient(180deg, var(--color-night-900), var(--color-night-950));
+  background-attachment: fixed;
+}
+
+/* Large night-friendly focus rings */
+:focus-visible {
+  outline: 3px solid var(--color-amber-dim);
+  outline-offset: 2px;
+}
+
+/* Leaflet dark tweaks */
+.leaflet-container {
+  background: #0c0a08;
+  font: inherit;
+}
+
+/* Night map: free OSM tiles + CSS filter (no CARTO/Google API key) */
+.dropi-map-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.95) saturate(0.65);
+}
+
+.dropi-map-dark .leaflet-container {
+  background: #0c0a08;
+}
+
+.leaflet-control-attribution {
+  background: rgba(12, 10, 8, 0.75) !important;
+  color: var(--color-ink-faint) !important;
+  font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-ink-muted) !important;
+}
+
+.leaflet-bar a {
+  background: var(--color-night-800) !important;
+  color: var(--color-ink) !important;
+  border-color: var(--color-night-600) !important;
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  font-size: 18px !important;
+}
+
+.leaflet-bar a:hover {
+  background: var(--color-night-700) !important;
+}
+
+/* Safe area for notched phones / PWA */
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Proximity pulse */
+@keyframes alert-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(196, 60, 42, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 18px rgba(196, 60, 42, 0);
+  }
+}
+
+.alert-pulse {
+  animation: alert-pulse 1.2s ease-out infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fade-in 180ms ease-out;
+}
